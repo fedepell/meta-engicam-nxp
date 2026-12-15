@@ -85,7 +85,7 @@ require linux-imx.inc
 
 KBRANCH = "6.18-2.1.x-imx"
 SRC_URI = "git://github.com/Freescale/linux-fslc.git;branch=${KBRANCH};protocol=https"
-SRCREV = "dbd66ba8eda6f01652a6684dfcaa377efe2f7d17"
+SRCREV = "1154fe39ade2dff241cd80b35aeaa664e1fdd3c3"
 
 SRC_URI += "file://defconfig file://0001-Add_Engicam_HSC_dts-6.18.patch file://csf_linux_img.txt "
 
@@ -95,7 +95,18 @@ SRC_URI += "file://defconfig file://0001-Add_Engicam_HSC_dts-6.18.patch file://c
 #
 # LINUX_VERSION define should match to the kernel version referenced by SRC_URI and
 # should be updated once patchlevel is merged.
-LINUX_VERSION = "6.18.65"
+LINUX_VERSION = "6.18.68"
+
+# Strip +git suffixes so NVD version range checks evaluate against correct version
+CVE_VERSION = "${LINUX_VERSION}"
+# Use exclusions manually updated from database to prevent false positives:
+# -) clone latest https://github.com/CVEProject/cvelistV5
+# -) get scarthgap generate-cve-exclusions.py (openembedded-core/meta/recipes-kernel/linux)
+# -) generate with script, converting to old kirkstone format (CVE_CHECK_IGNORE)
+#     python3 generate-cve-exclusions.py cvelistV5 ${CVE_VERSION} |
+#        sed -E 's/^CVE_STATUS\[(CVE-[0-9-]+)\].*/CVE_CHECK_IGNORE += "\1"/' > cve-exclusion_${CVE_VERSION}.inc
+#
+require cve-exclusion_${CVE_VERSION}.inc
 
 # Custom Higeco Version ID
 PV = "${LINUX_VERSION}-HSC-1"
@@ -157,7 +168,7 @@ FILES:${KERNEL_PACKAGE_NAME}-image:csfsigned += "/boot/os_cntr_signed.bin"
 # ====================================================
 
 # The name of the old package you want to obsolete
-OLD_PKG_NAME = "kernel-image-5.10.109-hsc-1+ kernel-image-6.12.55-hsc-1+"
+OLD_PKG_NAME = "kernel-image-5.10.109-hsc-1+ kernel-image-6.12.55-hsc-1+ kernel-image-6.18.65-hsc-1+"
 
 # 1. RREPLACES tells the package manager this package replaces the old one (Maps to RPM 'Obsoletes')
 RREPLACES:${KERNEL_PACKAGE_NAME}-image += "${OLD_PKG_NAME}"
